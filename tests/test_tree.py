@@ -592,6 +592,20 @@ def test_tree_get_node_by_level_order_index() -> None:
     assert str(err2.value) == "node index must be a non-negative int"
 
 
+def test_missing_index_above_an_existing_left_subtree() -> None:
+    leaf = Node(4)
+    grandchild = Node(3, left=leaf)
+    root = Node(1, left=Node(2, left=grandchild))
+
+    with pytest.raises(NodeNotFoundError, match="node missing at index 2"):
+        root[2]
+    with pytest.raises(NodeNotFoundError, match="parent node missing at index 2"):
+        root[5] = Node(5)
+    with pytest.raises(NodeNotFoundError, match="no node to delete at index 5"):
+        del root[5]
+    assert root[7] is leaf
+
+
 def test_tree_set_node_by_level_order_index() -> None:
     root = Node(1)
     root.left = Node(2)

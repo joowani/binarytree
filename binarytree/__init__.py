@@ -337,34 +337,15 @@ class Node:
         if not isinstance(index, int) or index < 0:
             raise NodeIndexError("node index must be a non-negative int")
 
-        current_nodes: List[Optional[Node]] = [self]
-        current_index = 0
-        has_more_nodes = True
-
-        while has_more_nodes:
-            has_more_nodes = False
-            next_nodes: List[Optional[Node]] = []
-
-            for node in current_nodes:
-                if current_index == index:
-                    if node is None:
-                        break
-                    else:
-                        return node
-                current_index += 1
-
-                if node is None:
-                    next_nodes.append(None)
-                    next_nodes.append(None)
-                    continue
-                next_nodes.append(node.left)
-                next_nodes.append(node.right)
-                if node.left is not None or node.right is not None:
-                    has_more_nodes = True
-
-            current_nodes = next_nodes
-
-        raise NodeNotFoundError("node missing at index {}".format(index))
+        # After the leading 1, the bits of index + 1 give the path from the
+        # root: 0 selects the left child and 1 selects the right child.
+        node = self
+        for direction in bin(index + 1)[3:]:
+            child = node.left if direction == "0" else node.right
+            if child is None:
+                raise NodeNotFoundError("node missing at index {}".format(index))
+            node = child
+        return node
 
     def __setitem__(self, index: int, node: "Node") -> None:
         """Insert a node (or subtree) at the given level-order_ index.
