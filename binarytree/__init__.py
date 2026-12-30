@@ -2171,7 +2171,7 @@ def get_parent(root: Optional[Node], child: Optional[Node]) -> Optional[Node]:
 
     while stack:
         node = stack.pop()
-        if node:
+        if node is not None:
             if node.left is child or node.right is child:
                 return node
             else:
