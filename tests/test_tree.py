@@ -1486,6 +1486,18 @@ def test_get_index_utility_function() -> None:
     assert str(err3.value) == "root must be a Node instance"
 
 
+def test_get_parent_with_falsey_node() -> None:
+    class FalseyNode(Node):
+        def __bool__(self) -> bool:
+            return False
+
+    child = Node(2)
+    parent = FalseyNode(1, left=child)
+    root = Node(0, right=parent)
+
+    assert get_parent(root, child) is parent
+
+
 def test_get_parent_utility_function() -> None:
     root = Node(0)
     root.left = Node(1)
