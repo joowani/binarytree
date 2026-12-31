@@ -2,6 +2,7 @@ from __future__ import absolute_import, unicode_literals
 
 import copy
 import random
+import sys
 from typing import Any, List, Optional
 
 import pytest
@@ -940,6 +941,20 @@ def test_tree_validate_with_letters() -> None:
     with pytest.raises(NodeReferenceError) as err3:
         root.validate()
     assert str(err3.value) == "cyclic reference at Node(A) (level-order index 4)"
+
+
+def test_deep_tree_symmetry() -> None:
+    root = Node(0)
+    left = right = root
+    for value in range(sys.getrecursionlimit() + 1):
+        left.left = Node(value)
+        right.right = Node(value)
+        left = left.left
+        right = right.right
+
+    assert root.is_symmetric
+    right.val = -1
+    assert not root.is_symmetric
 
 
 def test_tree_properties() -> None:
