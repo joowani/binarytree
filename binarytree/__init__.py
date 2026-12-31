@@ -1789,18 +1789,16 @@ def _is_symmetric(root: Optional[Node]) -> bool:
     :rtype: bool
     """
 
-    def symmetric_helper(left: Optional[Node], right: Optional[Node]) -> bool:
+    pairs = [(root, root)]
+    while pairs:
+        left, right = pairs.pop()
         if left is None and right is None:
-            return True
-        if left is None or right is None:
+            continue
+        if left is None or right is None or left.val != right.val:
             return False
-        return (
-            left.val == right.val
-            and symmetric_helper(left.left, right.right)
-            and symmetric_helper(left.right, right.left)
-        )
-
-    return symmetric_helper(root, root)
+        pairs.append((left.right, right.left))
+        pairs.append((left.left, right.right))
+    return True
 
 
 def _validate_tree_height(height: int) -> None:
